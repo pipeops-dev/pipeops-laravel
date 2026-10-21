@@ -10,7 +10,8 @@ ENV CI=true
 RUN npm run prod
 
 # Stage 2: PHP Application
-FROM php:8.2-apache
+# Pinned to a release patched for CVE-2026-109618 / CVE-2026-109619 (php2shell)
+FROM php:8.2.35-apache
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -25,6 +26,9 @@ RUN apt-get update && apt-get install -y \
 
 # Install PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+
+# Defense in depth for CVE-2026-109619: disable session upload progress tracking
+RUN echo "session.upload_progress.enabled = Off" > /usr/local/etc/php/conf.d/zz-security.ini
 
 # Enable Apache mod_rewrite
 RUN a2enmod rewrite
