@@ -2,9 +2,6 @@
 .env
 node_modules
 vendor
-public/css
-public/js
-public/mix-manifest.json
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
