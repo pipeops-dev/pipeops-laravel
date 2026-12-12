@@ -1,17 +1,5 @@
-FROM node:18-alpine AS frontend
-WORKDIR /app
-# Copy package.json and install dependencies
-COPY package.json package-lock.json* ./
-RUN npm install
-
-# Copy application files for asset compilation
-COPY . .
-ENV CI=true
-RUN npm run prod
-
-# Stage 2: PHP Application
 # Pinned to a release patched for CVE-2026-109618 / CVE-2026-109619 (php2shell)
-FROM php:8.2.35-apache
+FROM php:8.4.28-apache
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -47,9 +35,6 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 # Copy application files
 COPY . .
 
-# Copy compiled frontend assets from the frontend stage
-COPY --from=frontend /app/public /var/www/html/public
-
 # Install Composer dependencies (optimizing for production)
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
@@ -64,5 +49,5 @@ USER www-data
 # Expose port 8080
 EXPOSE 8080
 
-# Start Apache in the foreground
-CMD ["apache2-foreground"]
+# Generate an app key and run migrations before serving
+ENTRYPOINT ["docker/entrypoint.sh"]
